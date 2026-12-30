@@ -14,7 +14,11 @@ const TIME_LIMIT_MILLISECONDS = 5000;
 
 export const IN_PROGRESS_SECTION_NAME = "In Progress";
 const PROJECT_PATH_SEPARATOR = " / ";
-const SUB_TASK_SEPARATOR = " › ";
+const SUB_TASK_MARKER = "↳ ";
+
+// A Markdown link, for example "[Title](https://example.com)". The first group is the link text.
+// The link text can contain one level of [ ], and the address one level of ( ), as in arXiv titles and Wikipedia addresses.
+const MARKDOWN_LINK_PATTERN = /\[((?:[^[\]]|\[[^[\]]*\])+)\]\([a-z][\w+.-]*:(?:[^()\s]|\([^()\s]*\))*\)/gi;
 
 // The unit of a Todoist duration that gives a planned time. The other unit is "day".
 const DURATION_UNIT_MINUTE = "minute";
@@ -65,7 +69,8 @@ export interface TodoistProject {
 export interface TodoistTask {
   id: string;
   text: string; // As Todoist returns it, Markdown included
-  listTitle: string; // The text, or "Parent task › Sub-task" for a sub-task
+  listTitle: string; // The task name, after one "↳ " for each level that the task is below its top-level task
+  parentNames: string[]; // The task names from the top-level task down to the parent. Empty for a top-level task
   plannedMinutes?: number; // The Todoist duration, present only when it is set in minutes
 }
 
@@ -266,14 +271,24 @@ function toTodoistProjects(projects: ProjectFields[]): TodoistProject[] {
 function toTodoistTasks(tasks: TaskFields[]): TodoistTask[] {
   const tasksById = new Map(tasks.map((task) => [task.id, task]));
 
-  return orderAsTree(tasks).map((task) => ({
-    id: task.id,
-    text: task.content,
-    listTitle: getPathFromTopLevel(task, tasksById)
-      .map((pathTask) => pathTask.content)
-      .join(SUB_TASK_SEPARATOR),
-    plannedMinutes: getPlannedMinutes(task.duration),
-  }));
+  return orderAsTree(tasks).map((task) => {
+    const parentNames = getPathFromTopLevel(task, tasksById)
+      .slice(0, -1)
+      .map((parentTask) => getTaskName(parentTask));
+
+    return {
+      id: task.id,
+      text: task.content,
+      listTitle: SUB_TASK_MARKER.repeat(parentNames.length) + getTaskName(task),
+      parentNames,
+      plannedMinutes: getPlannedMinutes(task.duration),
+    };
+  });
+}
+
+// The task name is the task text with only the link text of each Markdown link, because a list row has no room for addresses
+function getTaskName(task: TaskFields): string {
+  return task.content.replace(MARKDOWN_LINK_PATTERN, "$1");
 }
 
 // The planned time of a task is its Todoist duration in minutes. A task with no duration, or with one in days, has none.

@@ -1,5 +1,10 @@
 # Time Logs Changelog
 
+## [Readable Task List] - {PR_MERGE_DATE}
+
+- Start Timer shows a sub-task of a Todoist task as `↳ Sub-task` below its parent task, so a long parent name no longer hides it
+- The task list shows the link text of a Markdown link instead of the raw link
+
 ## [Planned Time Signal] - {PR_MERGE_DATE}
 
 - A timer that you start on a Todoist task with a duration takes that duration as its planned time

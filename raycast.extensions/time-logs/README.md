@@ -30,7 +30,8 @@ Press `⌘P` to jump to **View Projects** when you need to create a project firs
 
 A project that you add from Todoist in **View Projects** is a linked project. For a linked project, the
 **Task** field is a list of the tasks in the "In Progress" section of the Todoist project, sub-tasks
-included. Pick a task from the list and start the timer.
+included. A sub-task is below its parent task and has `↳` before its name. A link in a task shows only its
+link text. Pick a task from the list and start the timer.
 
 When the Todoist task has a duration in minutes or hours, that duration is the planned time of the timer.
 **Menu Bar Timer** tells you when the planned time is used up.

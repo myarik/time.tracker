@@ -217,7 +217,7 @@ export default function StartTimer() {
       {taskField.kind === "list" && (
         <Form.Dropdown key={todoistProjectId} id="todoistTaskId" title="Task">
           {taskField.tasks.map((task) => (
-            <Form.Dropdown.Item key={task.id} value={task.id} title={task.listTitle} />
+            <Form.Dropdown.Item key={task.id} value={task.id} title={task.listTitle} keywords={task.parentNames} />
           ))}
         </Form.Dropdown>
       )}
